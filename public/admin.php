@@ -20,7 +20,7 @@ $categorias = $categoriaService->getAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Area Administrativa</title>
-    <link rel="stylesheet" href="resources/css/index.css">
+    <link rel="stylesheet" href="resources/css/admin.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="resources/js/financa.js" defer></script>
     <script src="resources/js/usuario.js" defer></script>
