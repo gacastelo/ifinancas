@@ -2,6 +2,11 @@
 
 session_start();
 
+if (!isset($_SESSION["idUsuario"]) || !$_SESSION["isAdmin"]) {
+    header("Location: index.php");
+    exit();
+}
+
 require "../service/FinancaService.php";
 require "../service/CategoriaService.php";
 
