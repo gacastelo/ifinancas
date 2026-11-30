@@ -209,6 +209,266 @@ class DBConfig
         self::initializeCredito();
         self::initializeDebito();
     }
+
+
+    public static function MockDatabase(): void
+    {
+        $conn = self::getConnection();
+
+        try {
+            $conn->beginTransaction();
+
+            $total = $conn->query("
+            SELECT
+                (SELECT COUNT(*) FROM financas) +
+                (SELECT COUNT(*) FROM requerimentos)
+        ")->fetchColumn();
+
+            if ($total > 0) {
+                $conn->rollBack();
+                return;
+            }
+
+            $categorias = [
+                "Alimentação",
+                "Transporte",
+                "Moradia",
+                "Lazer",
+                "Saúde",
+                "Educação"
+            ];
+
+            $stmtCategoria = $conn->prepare(
+                "INSERT INTO categorias (nome) VALUES (:nome)"
+            );
+
+            $idsCategorias = [];
+
+            foreach ($categorias as $categoria) {
+                $stmtCategoria->execute([":nome" => $categoria]);
+                $idsCategorias[$categoria] = $conn->lastInsertId();
+            }
+
+            $usuarios = [
+                [
+                    "nome" => "Administrador",
+                    "email" => "admin@ifinancas.com",
+                    "senha" => "123456",
+                    "admin" => 1
+                ],
+                [
+                    "nome" => "Gabriel Castelo",
+                    "email" => "gabriel@email.com",
+                    "senha" => "123456",
+                    "admin" => 0
+                ],
+                [
+                    "nome" => "João Silva",
+                    "email" => "joao@email.com",
+                    "senha" => "123456",
+                    "admin" => 0
+                ]
+            ];
+
+            $stmtUsuario = $conn->prepare("
+            INSERT INTO usuarios (nome, email, senha, is_admin)
+            VALUES (:nome, :email, :senha, :admin)
+        ");
+
+            $idsUsuarios = [];
+
+            foreach ($usuarios as $usuario) {
+                $stmtUsuario->execute([
+                    ":nome" => $usuario["nome"],
+                    ":email" => $usuario["email"],
+                    ":senha" => password_hash($usuario["senha"], PASSWORD_DEFAULT),
+                    ":admin" => $usuario["admin"]
+                ]);
+
+                $idsUsuarios[$usuario["email"]] = $conn->lastInsertId();
+            }
+
+            $requerimentos = [
+                [
+                    "data" => "2026-11-10",
+                    "descricao" => "Compra de materiais de escritório",
+                    "valor" => 25000,
+                    "categoria" => "Educação",
+                    "usuario" => "gabriel@email.com",
+                    "status" => "EM_ESPERA",
+                    "aprovador" => null
+                ],
+                [
+                    "data" => "2026-11-12",
+                    "descricao" => "Pagamento de transporte",
+                    "valor" => 8500,
+                    "categoria" => "Transporte",
+                    "usuario" => "gabriel@email.com",
+                    "status" => "APROVADO",
+                    "aprovador" => "admin@ifinancas.com"
+                ],
+                [
+                    "data" => "2026-11-15",
+                    "descricao" => "Compra de alimentos para evento",
+                    "valor" => 42000,
+                    "categoria" => "Alimentação",
+                    "usuario" => "joao@email.com",
+                    "status" => "EM_ESPERA",
+                    "aprovador" => null
+                ],
+                [
+                    "data" => "2026-11-18",
+                    "descricao" => "Compra de equipamentos",
+                    "valor" => 150000,
+                    "categoria" => "Educação",
+                    "usuario" => "gabriel@email.com",
+                    "status" => "REPROVADO",
+                    "aprovador" => "admin@ifinancas.com"
+                ],
+                [
+                    "data" => "2026-11-20",
+                    "descricao" => "Manutenção do espaço",
+                    "valor" => 80000,
+                    "categoria" => "Moradia",
+                    "usuario" => "joao@email.com",
+                    "status" => "APROVADO",
+                    "aprovador" => "admin@ifinancas.com"
+                ]
+            ];
+
+            $stmtRequerimento = $conn->prepare("
+            INSERT INTO requerimentos
+            (data, descricao, valorEmCentavos, idCategoria, idUsuario, status, idUsuarioAprovado)
+            VALUES
+            (:data, :descricao, :valor, :categoria, :usuario, :status, :aprovador)
+        ");
+
+            $idsRequerimentos = [];
+
+            foreach ($requerimentos as $requerimento) {
+                $aprovador = $requerimento["aprovador"] !== null
+                    ? $idsUsuarios[$requerimento["aprovador"]]
+                    : null;
+
+                $stmtRequerimento->execute([
+                    ":data" => $requerimento["data"],
+                    ":descricao" => $requerimento["descricao"],
+                    ":valor" => $requerimento["valor"],
+                    ":categoria" => $idsCategorias[$requerimento["categoria"]],
+                    ":usuario" => $idsUsuarios[$requerimento["usuario"]],
+                    ":status" => $requerimento["status"],
+                    ":aprovador" => $aprovador
+                ]);
+
+                $idsRequerimentos[] = $conn->lastInsertId();
+            }
+
+            $financas = [
+                [
+                    "data" => "2026-11-05",
+                    "descricao" => "Salário mensal",
+                    "valor" => 250000,
+                    "categoria" => "Moradia",
+                    "usuario" => "gabriel@email.com",
+                    "tipo" => "credito"
+                ],
+                [
+                    "data" => "2026-11-08",
+                    "descricao" => "Compra no supermercado",
+                    "valor" => 35000,
+                    "categoria" => "Alimentação",
+                    "usuario" => "gabriel@email.com",
+                    "tipo" => "debito",
+                    "requerimento" => 1
+                ],
+                [
+                    "data" => "2026-11-12",
+                    "descricao" => "Freelance de desenvolvimento",
+                    "valor" => 80000,
+                    "categoria" => "Educação",
+                    "usuario" => "joao@email.com",
+                    "tipo" => "credito"
+                ],
+                [
+                    "data" => "2026-11-15",
+                    "descricao" => "Combustível",
+                    "valor" => 12000,
+                    "categoria" => "Transporte",
+                    "usuario" => "gabriel@email.com",
+                    "tipo" => "debito",
+                    "requerimento" => 2
+                ],
+                [
+                    "data" => "2026-11-20",
+                    "descricao" => "Consulta médica",
+                    "valor" => 18000,
+                    "categoria" => "Saúde",
+                    "usuario" => "joao@email.com",
+                    "tipo" => "debito",
+                    "requerimento" => 3
+                ],
+                [
+                    "data" => "2026-11-25",
+                    "descricao" => "Venda de produto",
+                    "valor" => 45000,
+                    "categoria" => "Lazer",
+                    "usuario" => "gabriel@email.com",
+                    "tipo" => "credito"
+                ]
+            ];
+
+            $stmtFinanca = $conn->prepare("
+            INSERT INTO financas
+            (data, descricao, valorEmCentavos, idCategoria, idUsuario)
+            VALUES
+            (:data, :descricao, :valor, :categoria, :usuario)
+        ");
+
+            $stmtCredito = $conn->prepare("
+            INSERT INTO creditos (idFinancia)
+            VALUES (:id)
+        ");
+
+            $stmtDebito = $conn->prepare("
+            INSERT INTO debitos (idFinancia, requerimentoID)
+            VALUES (:id, :requerimento)
+        ");
+
+            foreach ($financas as $financa) {
+                $stmtFinanca->execute([
+                    ":data" => $financa["data"],
+                    ":descricao" => $financa["descricao"],
+                    ":valor" => $financa["valor"],
+                    ":categoria" => $idsCategorias[$financa["categoria"]],
+                    ":usuario" => $idsUsuarios[$financa["usuario"]]
+                ]);
+
+                $idFinanca = $conn->lastInsertId();
+
+                if ($financa["tipo"] === "credito") {
+                    $stmtCredito->execute([
+                        ":id" => $idFinanca
+                    ]);
+                } else {
+                    $stmtDebito->execute([
+                        ":id" => $idFinanca,
+                        ":requerimento" => $idsRequerimentos[$financa["requerimento"]]
+                    ]);
+                }
+            }
+
+            $conn->commit();
+
+        } catch (PDOException $e) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
 }
 
 DBConfig::initializeDB();
+DBConfig::MockDatabase();
