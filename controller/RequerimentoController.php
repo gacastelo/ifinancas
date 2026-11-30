@@ -4,6 +4,7 @@
 require_once "../model/Requerimento/Requerimento.php";
 require_once "../model/Requerimento/RequerimentoDTO.php";
 require_once "../service/RequerimentoService.php";
+require_once "../service/CategoriaService.php";
 
 session_start();
 
@@ -14,6 +15,7 @@ if (!isset($_SESSION["idUsuario"])) {
     exit("Usuário não autenticado.");
 }
 $service = new RequerimentoService();
+$catService = new CategoriaService();
 try {
 
     switch ($_SERVER["REQUEST_METHOD"]) {
@@ -37,23 +39,62 @@ try {
 
         case "GET":
 
-            $id = (int) ($_GET["id"] ?? 0);
-            if ($id < 0) {
+            if (isset($_GET["id"])) {
+
+                $id = (int) $_GET["id"];
+
+                if ($id <= 0) {
+                    http_response_code(400);
+                    exit("ID inválido.");
+                }
+
+                $requerimento = $service->getRequerimento($id);
+
+                if ($requerimento === null) {
+                    http_response_code(404);
+                    exit("Finança não encontrada.");
+                }
+
+                exit((string) $requerimento);
+            }
+
+            $dataInicio = !empty($_GET["dataInicio"])
+                ? new DateTime($_GET["dataInicio"])
+                : null;
+
+            $dataFinal = !empty($_GET["dataFinal"])
+                ? new DateTime($_GET["dataFinal"])
+                : null;
+
+            $categoriaId = isset($_GET["categoriaId"])
+                ? (int) $_GET["categoriaId"]
+                : 0;
+
+            if ($categoriaId < 0) {
                 http_response_code(400);
-                exit("ID inválido.");
+                exit("Categoria inválida.");
             }
 
-            if ($id === 0){
-                $requerimentos = $service->getAll();
-                exit(print_r($requerimentos, true));
+            $requerimentos = $service->getAll(
+                $dataInicio,
+                $dataFinal,
+                $categoriaId
+            );
+
+            if ($requerimentos === null) {
+                exit("Nenhum requerimento encontrada.");
             }
 
-            $requerimento = $service->getRequerimento($id);
-            if ($requerimento === null) {
-                http_response_code(404);
-                exit("Requerimento não encontrado.");
+            $resultado = [];
+
+            foreach ($requerimentos as $requerimento) {
+                $f = $requerimento->toArray();
+                $f["categoria"] = $catService->getCategoria($f["idCategoria"])->getNome();
+                $resultado[] = $f;
             }
-            exit((string) $requerimento);
+
+            echo json_encode($resultado, JSON_UNESCAPED_UNICODE);
+            break;
         case "PUT":
             parse_str(file_get_contents("php://input"), $dados);
             $id = (int) ($_GET["id"] ?? 0);

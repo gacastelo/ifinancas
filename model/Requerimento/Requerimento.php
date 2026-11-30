@@ -48,4 +48,20 @@ class Requerimento
     public function getIdUsuario(): int { return $this->idUsuario; }
     public function getStatus(): string { return $this->status; }
     public function getIdUsuarioAprovado(): ?int { return $this->idUsuarioAprovado; }
+
+    public function toArray(): array
+    {
+        return [
+            "id" => $this->id,
+            "data" => $this->data->format("Y-m-d"),
+            "descricao" => $this->descricao,
+            "valorEmCentavos" => $this->valorEmCentavos,
+            "idCategoria" => $this->idCategoria,
+            "idUsuario" => $this->idUsuario,
+            "status" => $this->status,
+            "createdAt" => $this->createdAt->format("d/m/Y H:i:s"),
+            "updatedAt" => $this->updatedAt->format("d/m/Y H:i:s"),
+            "idUsuarioAprovado" => $this->idUsuarioAprovado
+        ];
+    }
 }

@@ -1,4 +1,4 @@
-function requisitarAjax(url, metodo, dados = "") {
+function wrequisitarAjax(url, metodo, dados = "") {
     $.ajax({
         url: url,
         method: metodo,

@@ -1,24 +1,103 @@
-const URL_REQUERIMENTO = "controller/RequerimentoController.php";
+$(document).ready(function () {
 
-$(document).ready(function() {
-    $("#formCriarRequerimento").on("submit", function(e) {
-        e.preventDefault();
-        requisitarAjax(URL_REQUERIMENTO, "POST", $(this).serialize());
-    });
+        const modal = document.getElementById("janelaRequerimentos");
 
-    $("#formBuscarRequerimento").on("submit", function(e) {
-        e.preventDefault();
-        requisitarAjax(URL_REQUERIMENTO + "?" + $(this).serialize(), "GET");
-    });
+        $("#adicionar_requerimento").on("click", function () {
+            modal.showModal();
+        });
 
-    $("#formAtualizarRequerimento").on("submit", function(e) {
-        e.preventDefault();
-        const id = $(this).find('[name="id"]').val();
-        requisitarAjax(URL_REQUERIMENTO + "?id=" + encodeURIComponent(id), "PUT", $(this).serialize());
-    });
+        $("#fecharModal, #cancelarModal").on("click", function () {
+            modal.close();
+        });
 
-    $("#formExcluirRequerimento").on("submit", function(e) {
-        e.preventDefault();
-        requisitarAjax(URL_REQUERIMENTO, "DELETE", $(this).serialize());
+        modal.addEventListener("click", function (e) {
+            if (e.target === modal) {
+                modal.close();
+            }
+        });
+
+        $("#formRequerimentos").on("submit", function (e) {
+            e.preventDefault();
+            $.ajax({
+                url: "../controller/RequerimentoController.php",
+                method: "POST",
+                data:{
+                    descricao: $("#descricao").val(),
+                    idCategoria: $("#categoria_mov").val(),
+                    valorEmCentavos: $("#valor").val(),
+                    data: $("#data").val(),
+                    idUsuario: $("idUsuario").val()
+                },
+                success: function () {
+                    modal.close();
+                    alert("Requerimento realizado com sucesso!");
+                    buscarRequerimentos()
+                },
+                error: function (xhr) {
+                    console.log(xhr.responseText);
+                }
+            })
+        })
+
+$("#botao_filtrar").on("click", buscarRequerimentos);
+function buscarRequerimentos() {
+
+    $.ajax({
+        url: "../controller/RequerimentoController.php",
+        method: "GET",
+        data: {
+            action: "filtrar",
+            dataInicio: $("#data_inicio").val(),
+            dataFinal: $("#data_fim").val(),
+            categoriaId: $("#categoria").val()
+        },
+
+        success: function (resposta) {
+            const requerimentos = JSON.parse(resposta);
+
+            const tabela = $("#tabela-requerimentos");
+            tabela.empty();
+
+            requerimentos.forEach(function (requerimento) {
+
+                const data = requerimento.data.split("-").reverse().join("/");
+
+                const valor = (requerimento.valorEmCentavos / 100).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL"
+                });
+
+                tabela.append(`
+        <tr>
+            <td>${data}</td>
+            <td>${requerimento.descricao}</td>
+            <td>${requerimento.categoria}</td>
+            <td>${valor}</td>
+            <td>
+                ${requerimento.status === "EM_ESPERA" ? `
+                    <div class="form-r">
+                    <form class="aprovarRequerimento">
+                        <input type="hidden" name="id_requerimento" value="${requerimento.id}">
+                        <button type="submit">Aprovar</button>
+                    </form>
+
+                    <form class="negarRequerimento">
+                        <input type="hidden" name="id_requerimento" value="${requerimento.id}">
+                        <button type="submit">Negar</button>
+                    </form>
+                    </div>
+                ` : `
+                    ${requerimento.status}
+                `}
+            </td>
+        </tr>
+    `);
+            });
+        },
+        error: function (xhr) {
+            console.log(xhr.responseText);
+        }
     });
-});
+}
+        buscarRequerimentos();}
+);

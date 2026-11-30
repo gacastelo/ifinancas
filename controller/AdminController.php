@@ -23,11 +23,10 @@ try {
 
     switch ($_SERVER["REQUEST_METHOD"]) {
 
-        case "PUT":
-
-            parse_str(file_get_contents("php://input"), $dados);
+        case "PUT": //era pra ser PUT mas ta dando erro
 
             $id = (int)($_GET["id"] ?? 0);
+            $resposta = (bool)($_GET["resposta"] ?? 0);
 
             if ($id <= 0) {
                 http_response_code(400);
@@ -36,7 +35,8 @@ try {
 
             $service->aprovarRequerimento(
                 $id,
-                (int)$_SESSION["idUsuario"]
+                (int)$_SESSION["idUsuario"],
+                $resposta
             );
 
             http_response_code(200);

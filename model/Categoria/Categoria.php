@@ -20,4 +20,12 @@ class Categoria
     {
         return $this->id;
     }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'nome' => $this->nome
+        ];
+    }
 }

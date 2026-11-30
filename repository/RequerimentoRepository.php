@@ -109,7 +109,7 @@ class RequerimentoRepository
         return $params;
     }
 
-    public function aprovar(int $id, int $AdminId): ?Requerimento
+    public function aprovar(int $id, int $AdminId, bool $resposta): ?Requerimento
     {
         $sql = "UPDATE Requerimentos SET
                 status = :status,
@@ -117,12 +117,68 @@ class RequerimentoRepository
             WHERE id = :id";
 
         $params[":id"] = $id;
-        $params[":status"] = "APROVADO";
+        $params[":status"] = ($resposta) ? "APROVADO" : "REPROVADO";
         $params[":idUsuarioAprovado"] = $AdminId;
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($params);
 
         return $this->getById($id);
+    }
+
+    public function getAllFilter(
+        ?DateTime $dataInicio = null,
+        ?DateTime $dataFinal = null,
+        ?int $categoriaId = 0
+    ): ?array {
+
+        $sql = "SELECT r.*
+        FROM requerimentos r
+        WHERE 1 = 1";
+
+        $params = [];
+
+        if ($dataInicio !== null) {
+            $sql .= " AND r.data >= :dataInicio";
+            $params["dataInicio"] = $dataInicio->format("Y-m-d");
+        }
+
+        if ($dataFinal !== null) {
+            $sql .= " AND r.data <= :dataFinal";
+            $params["dataFinal"] = $dataFinal->format("Y-m-d");
+        }
+
+        if ($categoriaId !== null && $categoriaId > 0) {
+            $sql .= " AND r.idCategoria = :categoriaId";
+            $params["categoriaId"] = $categoriaId;
+        }
+
+        $sql .= " ORDER BY r.data DESC, r.id DESC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        if (!$rows) return null;
+
+        $resultado = [];
+
+        foreach ($rows as $r) {
+            $resultado[] = new Requerimento(
+                (int)$r["id"],
+                new DateTime($r["data"]),
+                $r["descricao"],
+                (int)$r["valorEmCentavos"],
+                (int)$r["idCategoria"],
+                (int)$r["idUsuario"],
+                $r["status"],
+                new DateTime($r["createdAt"]),
+                new DateTime($r["updatedAt"]),
+                $r["idUsuarioAprovado"] !== null ? (int)$r["idUsuarioAprovado"] : null
+            );
+        }
+
+        return $resultado;
     }
 }

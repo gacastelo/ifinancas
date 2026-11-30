@@ -19,6 +19,8 @@ $categorias = $categoriaService->getAll();
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="resources/js/financa.js" defer></script>
     <script src="resources/js/usuario.js" defer></script>
+    <script src="resources/js/admin.js" defer></script>
+    <script src="resources/js/requerimento.js" defer></script>
 </head>
 <body>
     <header>
@@ -27,59 +29,62 @@ $categorias = $categoriaService->getAll();
                 <h2 id="saldo"><?=$financaService->getSaldo();?></h2>
         </div>
         <div>
-            <?= (isset($_SESSION["isAdmin"]) && $_SESSION["isAdmin"]) ? "<a href='admin.php' class='botao_admin'>Área Administrativa</a>" : ""?>
+            <?= (isset($_SESSION["isAdmin"]) && $_SESSION["isAdmin"]) ? "<a href='index.php' class='botao_admin'>Movimentações Financeiras</a>" : ""?>
             <?= isset($_SESSION["idUsuario"]) ? "<a href='logout.php' class='botao_logout' id='logout'>Logout</a>" : "<a href='login.php' class='botao_entrar'>Entrar</a>"?>
         </div>
     </header>
 
 
 
-    <section class="movimentacoes">
-         <h2>Movimentações financeiras</h2>
+    <section class="requerimentos">
+         <h2>Requerimentos</h2>
 
-        <a href="#" onclick="abrirJanela(); return false;">
-            Adicionar movimentação
-        </a>
 
-        <dialog id="janelaMovimentacao">
+        <dialog id="janelaRequerimentos">
+            <div class="modal-header">
+                <h2>Adicionar requerimento</h2>
+                <button type="button" class="fechar-modal" id="fecharModal">&times;</button>
+            </div>
 
-            <h2>Adicionar movimentação financeira</h2>
+            <form id="formRequerimentos">
 
-            <form id="formMovimentacao" method="dialog">
+                <div class="campo">
+                    <label for="descricao">Descrição:</label>
+                    <input type="text" name="descricao" id="descricao" required>
+                </div>
 
-                <label for="tipo">Tipo:</label>
-                <select name="tipo" id="tipo" required>
-                <option value="">Selecione</option>
-                <option value="CREDITO">Crédito</option>
-                <option value="DEBITO">Débito</option>
-                </select>
+                <div class="campo">
+                    <label for="categoria_mov">Categoria:</label>
+                    <select name="categoria_mov" id="categoria_mov" required>
+                        <option value="">Selecione</option>
+                        <?php foreach ($categorias as $categoria) {
+                            echo '<option value="'.$categoria['id'].'">'.$categoria['nome'].'</option>';
+                        }?>
+                    </select>
+                </div>
 
-                <p>Descrição:</p>
-                <input type="text" name="descricao" required>
+                <div class="campo">
+                    <label for="valor">Valor:</label>
+                    <input type="number" name="valor" id="valor" min="0.01" step="0.01" required>
+                </div>
 
-                <p>Categoria:</p>
-                <select name="categoria_mov" id="categoria_mov" required>
-                <option value="">Selecione</option>
-                </select>
+                <div class="campo">
+                    <label for="data">Data:</label>
+                    <input type="date" name="data" id="data" required>
+                </div>
+                <input type="hidden" name="idUsuario" value="<?= $_SESSION["idUsuario"] ?? null ?>">
 
-                <p>Valor:</p>
-                <input type="number" name="valor" min="0.01" step="0.01" required>
-
-                <p>Data:</p>
-                <input type="date" name="data" required><br><br>
-
-                <button type="submit">Adicionar movimentação</button>
-
-                <button type="button" onclick="fecharJanela()">
-                    Cancelar
-                </button>
+                <div class="modal-botoes">
+                    <button type="submit">Enviar requerimento</button>
+                    <button type="button" id="cancelarModal">Cancelar</button>
+                </div>
 
             </form>
-
         </dialog>
 
 
-         <div class="filtros">
+
+        <div class="filtros">
 
             <select id="tipo">
                 <option value="ALL">Todos</option>
@@ -104,8 +109,9 @@ $categorias = $categoriaService->getAll();
 
             <button id="botao_filtrar">Filtrar</button>
 
-        </div>
+            <?= isset($_SESSION["isAdmin"]) ? "<button id='adicionar_requerimento'>Adicionar Requerimento</button>" : ""?>
 
+        </div>
 
     <table>
         <thead>
@@ -118,7 +124,7 @@ $categorias = $categoriaService->getAll();
             </tr>
         </thead>
 
-        <tbody id="tabela-movimentacoes">
+        <tbody id="tabela-requerimentos">
         </tbody>
     </table>
 

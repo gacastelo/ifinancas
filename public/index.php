@@ -17,6 +17,7 @@ $categorias = $categoriaService->getAll();
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="resources/js/financa.js" defer></script>
     <script src="resources/js/usuario.js" defer></script>
+    <script src="resources/js/requerimento.js" defer></script>
 </head>
 <body>
     <header>
@@ -33,9 +34,52 @@ $categorias = $categoriaService->getAll();
     <section class="movimentacoes">
          <h2>Movimentações financeiras</h2>
 
-         <div class="filtros">
+        <dialog id="janelaRequerimentos">
+            <div class="modal-header">
+                <h2>Adicionar requerimento</h2>
+                <button type="button" class="fechar-modal" id="fecharModal">&times;</button>
+            </div>
 
-            <select id="tipo">
+            <form id="formRequerimentos">
+
+                <div class="campo">
+                    <label for="descricao">Descrição:</label>
+                    <input type="text" name="descricao" id="descricao" required>
+                </div>
+
+                <div class="campo">
+                    <label for="categoria_mov">Categoria:</label>
+                    <select name="categoria_mov" id="categoria_mov" required>
+                        <option value="">Selecione</option>
+                        <?php foreach ($categorias as $categoria) {
+                            echo '<option value="'.$categoria['id'].'">'.$categoria['nome'].'</option>';
+                        }?>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="valor">Valor:</label>
+                    <input type="number" name="valor" id="valor" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label for="data">Data:</label>
+                    <input type="date" name="data" id="data" required>
+                </div>
+                <input type="hidden" name="idUsuario" value="<?= $_SESSION["idUsuario"] ?? null ?>">
+
+                <div class="modal-botoes">
+                    <button type="submit">Enviar requerimento</button>
+                    <button type="button" id="cancelarModal">Cancelar</button>
+                </div>
+
+            </form>
+        </dialog>
+
+
+        <div class="filtros">
+
+             <label for="tipo">Tipo:</label><select id="tipo">
                 <option value="ALL">Todos</option>
                 <option value="CREDITO">Créditos</option>
                 <option value="DEBITO">Débitos</option>
@@ -49,7 +93,7 @@ $categorias = $categoriaService->getAll();
                 <input type="date" id="data_fim">
             </div>
 
-             <select id="categoria">
+             <label for="categoria">Categoria: </label><select id="categoria">
                  <option value="0" selected>Todos</option>
                  <?php foreach ($categorias as $categoria) {
                      echo '<option value="'.$categoria['id'].'">'.$categoria['nome'].'</option>';
@@ -58,6 +102,7 @@ $categorias = $categoriaService->getAll();
 
             <button id="botao_filtrar">Filtrar</button>
 
+             <?= isset($_SESSION["idUsuario"]) ? "<button id='adicionar_requerimento'>+</button>" : ""?>
         </div>
 
 

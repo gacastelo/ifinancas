@@ -55,7 +55,7 @@ header {
     background-color: #6a0000;
 }
 
-.botao_admin {
+.botao_admin, #adicionar_requerimento {
     text-decoration: none;
     color: #fdfdfd;
     background-color: #238c02;
@@ -63,17 +63,17 @@ header {
     border-radius: 5px;
 }
 
-.botao_admin:hover {
+.botao_admin:hover, #adicionar_requerimento:hover {
     background-color: #186101;
 }
 
 /* MOVIMENTAÇÕES */
-.movimentacoes {
+.requerimentos, .movimentacoes {
     margin: 40px auto;
     width: 90%;
 }
 
-.movimentacoes h2 {
+.requerimentos h2, .movimentacoes h2 {
     margin-bottom: 25px;
     font-size: 22px;
 }
@@ -157,4 +157,130 @@ tbody tr:hover {
     .movimentacoes {
         width: 95%;
     }
+}
+
+
+/* MODAL */
+dialog {
+    width: 90%;
+    max-width: 450px;
+    padding: 25px;
+    border: none;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #333;
+    margin: auto;
+}
+
+dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.fechar-modal {
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #777;
+}
+
+.fechar-modal:hover {
+    color: #333;
+}
+
+#formRequerimentos {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.campo input,
+.campo select {
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.campo input:focus,
+.campo select:focus {
+    outline: none;
+    border-color: #238c02;
+}
+
+.modal-botoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.modal-botoes button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.modal-botoes button[type="submit"] {
+    background-color: #238c02;
+    color: white;
+}
+
+.modal-botoes button[type="submit"]:hover {
+    background-color: #186101;
+}
+
+.modal-botoes button[type="button"] {
+    background-color: #e5e5e5;
+    color: #333;
+}
+
+.modal-botoes button[type="button"]:hover {
+    background-color: #d5d5d5;
+}
+
+@media (max-width: 500px) {
+    dialog {
+        padding: 20px;
+    }
+
+    .modal-botoes {
+        flex-direction: column;
+    }
+}
+.form-r{
+    width: 50%;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.form-r button{
+    margin: 0 5px;
+    padding: 5px;
 }
