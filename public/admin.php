@@ -2,6 +2,11 @@
 
 session_start();
 
+if (!isset($_SESSION["idUsuario"]) || !$_SESSION["isAdmin"]) {
+    header("Location: index.php");
+    exit();
+}
+
 require "../service/FinancaService.php";
 require "../service/CategoriaService.php";
 
@@ -15,6 +20,7 @@ $categorias = $categoriaService->getAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Area Administrativa</title>
+    <link rel="stylesheet" href="resources/css/admin.css">
     <link rel="stylesheet" href="resources/css/index.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="resources/js/financa.js" defer></script>
