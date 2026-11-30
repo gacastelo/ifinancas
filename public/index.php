@@ -1,10 +1,12 @@
 <?php
-require "../service/FinancaService.php";
-require "../service/CategoriaService.php";
+require_once "../service/FinancaService.php";
+require_once "../service/CategoriaService.php";
+require_once "../service/RequerimentoService.php";
 
 session_start();
 $financaService = new FinancaService();
 $categoriaService = new CategoriaService();
+$requerimentoService = new RequerimentoService();
 $categorias = $categoriaService->getAll();
 ?>
 <!DOCTYPE html>
@@ -26,6 +28,7 @@ $categorias = $categoriaService->getAll();
                 <h2 id="saldo"><?=$financaService->getSaldo();?></h2>
         </div>
         <div>
+            <?= isset($_SESSION["idUsuario"]) ? "<a href='meusrequerimentos.php' class='botao_meus_requerimentos' id='requerimentos'>Meus Requerimentos (". $requerimentoService->count($_SESSION["idUsuario"]) .")</a>" : ""?>
             <?= (isset($_SESSION["isAdmin"]) && $_SESSION["isAdmin"]) ? "<a href='admin.php' class='botao_admin'>Área Administrativa</a>" : ""?>
             <?= isset($_SESSION["idUsuario"]) ? "<a href='logout.php' class='botao_logout' id='logout'>Logout</a>" : "<a href='login.php' class='botao_entrar'>Entrar</a>"?>
         </div>
@@ -93,7 +96,8 @@ $categorias = $categoriaService->getAll();
                 <input type="date" id="data_fim">
             </div>
 
-             <label for="categoria">Categoria: </label><select id="categoria">
+             <label for="categoria">Categoria: </label>
+            <select id="categoria">
                  <option value="0" selected>Todos</option>
                  <?php foreach ($categorias as $categoria) {
                      echo '<option value="'.$categoria['id'].'">'.$categoria['nome'].'</option>';

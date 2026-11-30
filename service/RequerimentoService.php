@@ -26,9 +26,9 @@ class RequerimentoService
         return $this->requerimentosRepository->getById($id);
     }
 
-    public function getAll(?DateTime $dataInicio = null, ?DateTime $dataFinal = null, ?int $categoriaId = 0): ?array
+    public function getAll(?DateTime $dataInicio = null, ?DateTime $dataFinal = null, ?int $categoriaId = 0, ?int $idUsuario = 0): ?array
     {
-        return $this->requerimentosRepository->getAllFilter($dataInicio,$dataFinal,$categoriaId);
+        return $this->requerimentosRepository->getAllFilter($dataInicio,$dataFinal,$categoriaId, $idUsuario);
     }
 
     public function updateRequerimento(int $id, RequerimentoDTO $DTO): void
@@ -47,6 +47,11 @@ class RequerimentoService
         $dto = new DebitoDTO($r->getData(), $r->getDescricao(), $r->getValorEmCentavos(), $r->getIdCategoria(), $r->getIdUsuario(), $id);
         $this->debitoService->saveDebito($dto);
         $this->requerimentosRepository->aprovar($id, $AdminId, $resposta);
+    }
+
+    public function count(string $idUsuario): int
+    {
+        return $this->requerimentosRepository->countRequerimentoById($idUsuario);
     }
 
 }

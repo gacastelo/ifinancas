@@ -129,7 +129,8 @@ class RequerimentoRepository
     public function getAllFilter(
         ?DateTime $dataInicio = null,
         ?DateTime $dataFinal = null,
-        ?int $categoriaId = 0
+        ?int $categoriaId = 0,
+        ?int $usuarioId = 0
     ): ?array {
 
         $sql = "SELECT r.*
@@ -153,7 +154,18 @@ class RequerimentoRepository
             $params["categoriaId"] = $categoriaId;
         }
 
-        $sql .= " ORDER BY r.data DESC, r.id DESC";
+        if ($usuarioId !== null && $usuarioId > 0) {
+            $sql .= " AND r.idUsuario = :idUsuario";
+            $params["idUsuario"] = $usuarioId;
+        }
+
+        $sql .= " ORDER BY
+                    CASE
+                        WHEN r.status = 'EM_ESPERA' THEN 1
+                        ELSE 2
+                    END ASC,
+                    r.data DESC,
+                    r.id DESC";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($params);
@@ -180,5 +192,17 @@ class RequerimentoRepository
         }
 
         return $resultado;
+    }
+
+    public function countRequerimentoById(string $idUsuario)
+    {
+        $sql = "SELECT COUNT(id) FROM Requerimentos WHERE idUsuario = :idUsuario";
+
+        $params[":idUsuario"] = $idUsuario;
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchColumn();
     }
 }

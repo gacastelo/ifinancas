@@ -253,19 +253,19 @@ class DBConfig
                 [
                     "nome" => "Administrador",
                     "email" => "admin@ifinancas.com",
-                    "senha" => "123456",
+                    "senha" => "12345678",
                     "admin" => 1
                 ],
                 [
                     "nome" => "Gabriel Castelo",
                     "email" => "gabriel@email.com",
-                    "senha" => "123456",
+                    "senha" => "12345678",
                     "admin" => 0
                 ],
                 [
                     "nome" => "João Silva",
                     "email" => "joao@email.com",
-                    "senha" => "123456",
+                    "senha" => "12345678",
                     "admin" => 0
                 ]
             ];

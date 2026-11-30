@@ -26,7 +26,7 @@ $(document).ready(function () {
                     idCategoria: $("#categoria_mov").val(),
                     valorEmCentavos: $("#valor").val(),
                     data: $("#data").val(),
-                    idUsuario: $("idUsuario").val()
+                    idUsuario: $("#idUsuario").val()
                 },
                 success: function () {
                     modal.close();
@@ -49,7 +49,8 @@ function buscarRequerimentos() {
             action: "filtrar",
             dataInicio: $("#data_inicio").val(),
             dataFinal: $("#data_fim").val(),
-            categoriaId: $("#categoria").val()
+            categoriaId: $("#categoria").val(),
+
         },
 
         success: function (resposta) {
@@ -67,8 +68,15 @@ function buscarRequerimentos() {
                     currency: "BRL"
                 });
 
+
+                const classe = {
+                    APROVADO: 'aprovado',
+                    REPROVADO: 'reprovado',
+                    EM_ESPERA: 'espera'
+                }[requerimento.status] || '';
+
                 tabela.append(`
-        <tr>
+        <tr class="${classe}">
             <td>${data}</td>
             <td>${requerimento.descricao}</td>
             <td>${requerimento.categoria}</td>

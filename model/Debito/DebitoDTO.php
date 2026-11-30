@@ -1,5 +1,5 @@
 <?php
-require "../Model/Financa/FinancaDTO.php";
+require_once "../Model/Financa/FinancaDTO.php";
 class DebitoDTO extends FinancaDTO
 {
     private string $requerimentoID;

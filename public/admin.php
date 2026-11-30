@@ -2,7 +2,7 @@
 
 session_start();
 
-if (!isset($_SESSION["idUsuario"]) || !$_SESSION["isAdmin"]) {
+if (!$_SESSION["isAdmin"]) {
     header("Location: index.php");
     exit();
 }
@@ -23,10 +23,10 @@ $categorias = $categoriaService->getAll();
     <link rel="stylesheet" href="resources/css/admin.css">
     <link rel="stylesheet" href="resources/css/index.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="resources/js/financa.js" defer></script>
     <script src="resources/js/usuario.js" defer></script>
     <script src="resources/js/admin.js" defer></script>
     <script src="resources/js/requerimento.js" defer></script>
+    <script src="resources/js/credito.js" defer></script>
 </head>
 <body>
     <header>
@@ -88,15 +88,48 @@ $categorias = $categoriaService->getAll();
             </form>
         </dialog>
 
+        <dialog id="janelaCreditos">
+            <div class="modal-header">
+                <h2>Adicionar crédito</h2>
+                <button type="button" class="fechar-modal" id="fecharModal">&times;</button>
+            </div>
+
+            <form id="formCreditos">
+
+                <div class="campo">
+                    <label for="descricao">Descrição:</label>
+                    <input type="text" name="descricao" id="descricao_cred" required>
+                </div>
+                <div class="campo">
+                    <label for="categoria_cred">Categoria:</label>
+                    <select name="categoria_cred" id="categoria_cred" required>
+                        <option value="">Selecione</option>
+                        <?php foreach ($categorias as $categoria) {
+                            echo '<option value="'.$categoria['id'].'">'.$categoria['nome'].'</option>';
+                        }?>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="valor">Valor:</label>
+                    <input type="number" name="valor_cred" id="valor_cred" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="campo">
+                    <label for="data">Data:</label>
+                    <input type="date" name="data_cred" id="data_cred" required>
+                </div>
+                <input type="hidden" name="idUsuario_cred" value="<?= $_SESSION["idUsuario"] ?? null ?>">
+
+                <div class="modal-botoes">
+                    <button type="submit">Enviar credito</button>
+                    <button type="button" id="cancelarModal">Cancelar</button>
+                </div>
+            </form>
+        </dialog>
+
 
 
         <div class="filtros">
-
-            <select id="tipo">
-                <option value="ALL">Todos</option>
-                <option value="CREDITO">Créditos</option>
-                <option value="DEBITO">Débitos</option>
-            </select>
 
             <div class="filtro-periodo">
                 <label for="data_inicio">De:</label>
@@ -105,7 +138,7 @@ $categorias = $categoriaService->getAll();
                 <label for="data_fim">Até:</label>
                 <input type="date" id="data_fim">
             </div>
-
+            <label for="categoria">Categoria: </label>
              <select id="categoria">
                  <option value="0" selected>Todos</option>
                  <?php foreach ($categorias as $categoria) {
@@ -116,7 +149,7 @@ $categorias = $categoriaService->getAll();
             <button id="botao_filtrar">Filtrar</button>
 
             <?= isset($_SESSION["isAdmin"]) ? "<button id='adicionar_requerimento'>Adicionar Requerimento</button>" : ""?>
-
+            <?= isset($_SESSION["isAdmin"]) ? "<button id='adicionar_credito'>Adicionar Crédito</button>" : ""?>
         </div>
 
     <table>

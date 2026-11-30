@@ -297,3 +297,19 @@ dialog h2 {
         width: 100%;
     }
 }
+
+.aprovado {
+    background-color: #90ae87;
+}
+
+.reprovado {
+    background-color: #c37070;
+}
+
+tbody tr.aprovado:nth-child(even) {
+    background-color: #82ca6c;
+}
+
+tbody tr.reprovado:nth-child(even) {
+    background-color: #b15d5d;
+}

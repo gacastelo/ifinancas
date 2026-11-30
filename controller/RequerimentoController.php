@@ -70,15 +70,25 @@ try {
                 ? (int) $_GET["categoriaId"]
                 : 0;
 
+            $idUsuario = isset($_GET["idUsuario"])
+                ? (int) $_GET["idUsuario"]
+                : 0;
+
             if ($categoriaId < 0) {
                 http_response_code(400);
                 exit("Categoria inválida.");
             }
 
+            if ($idUsuario < 0) {
+                http_response_code(400);
+                exit("Usuário inválido.");
+            }
+
             $requerimentos = $service->getAll(
                 $dataInicio,
                 $dataFinal,
-                $categoriaId
+                $categoriaId,
+                $idUsuario
             );
 
             if ($requerimentos === null) {

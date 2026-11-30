@@ -1,24 +1,40 @@
-const URL_CREDITO = "../controller/CreditoController.php";
+$(document).ready(function () {
 
-$(document).ready(function() {
-    $("#formCriarCredito").on("submit", function(e) {
-        e.preventDefault();
-        requisitarAjax(URL_CREDITO, "POST", $(this).serialize());
+    const modal = document.getElementById("janelaCreditos");
+
+    $("#adicionar_credito").on("click", function () {
+        modal.showModal();
     });
 
-    $("#formBuscarCredito").on("submit", function(e) {
-        e.preventDefault();
-        requisitarAjax(URL_CREDITO + "?" + $(this).serialize(), "GET");
+    $("#fecharModal, #cancelarModal").on("click", function () {
+        modal.close();
     });
 
-    $("#formAtualizarCredito").on("submit", function(e) {
-        e.preventDefault();
-        const id = $(this).find('[name="id"]').val();
-        requisitarAjax(URL_CREDITO + "?id=" + encodeURIComponent(id), "PUT", $(this).serialize());
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+            modal.close();
+        }
     });
 
-    $("#formExcluirCredito").on("submit", function(e) {
+    $("#formCreditos").on("submit", function (e) {
         e.preventDefault();
-        requisitarAjax(URL_CREDITO, "DELETE", $(this).serialize());
-    });
+        $.ajax({
+            url: "../controller/CreditoController.php",
+            method: "POST",
+            data:{
+                descricao: $("#descricao_cred").val(),
+                idCategoria: $("#categoria_cred").val(),
+                valorEmCentavos: $("#valor_cred").val(),
+                data: $("#data_cred").val(),
+                idUsuario: $("#idUsuario_cred").val()
+            },
+            success: function () {
+                modal.close();
+                alert("Credito registrado com sucesso!");
+            },
+            error: function (xhr) {
+                console.log(xhr.responseText);
+            }
+        })
+    })
 });

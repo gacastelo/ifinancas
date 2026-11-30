@@ -29,7 +29,7 @@ $categorias = $categoriaService->getAll();
             <?= isset($_SESSION["idUsuario"]) ? "<a href='logout.php' class='botao_logout' id='logout'>Logout</a>" : "<a href='login.php' class='botao_entrar'>Entrar</a>"?>
         </div>
         <div>
-             <a href="meusRequerimentos.php" class="botao_requerimentos">
+             <a href="meusrequerimentos.php" class="botao_requerimentos">
                 Meus requerimentos
             </a>
         </div>
