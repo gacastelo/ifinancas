@@ -2,7 +2,7 @@
 
 session_start();
 
-if (!isset($_SESSION["idUsuario"])) {
+if (!isset($_SESSION["idUsuario"]) || !$_SESSION["isAdmin"]) {
     header("Location: index.php");
     exit();
 }
@@ -22,8 +22,8 @@ $categorias = $categoriaService->getAll();
     <title>Meus Requerimentos</title>
     <link rel="stylesheet" href="resources/css/requerente.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="resources/js/financa.js" defer></script>
     <script src="resources/js/usuario.js" defer></script>
-    <script src="resources/js/meusrequerimentos.js" defer></script>
 </head>
 <body>
 
@@ -34,58 +34,60 @@ $categorias = $categoriaService->getAll();
         </div>
     
         <div>
-            <?= (isset($_SESSION["idUsuario"])) ? "<a href='index.php' class='botao_adicionar_requerimento'>Movimentações Financeiras</a>" : ""?>
             <?= (isset($_SESSION["isAdmin"]) && $_SESSION["isAdmin"]) ? "<a href='admin.php' class='botao_admin'>Área Administrativa</a>" : ""?>
             <?= isset($_SESSION["idUsuario"]) ? "<a href='logout.php' class='botao_logout' id='logout'>Logout</a>" : "<a href='login.php' class='botao_entrar'>Entrar</a>"?>
+            <a href="#" class="botao_adicionar_requerimento"onclick="abrirJanelaRequerimento(); return false;">
+                Adicionar requerimento
+            </a>
         </div>
 
     </header>
 
     <section class="requerimentos">
         <h2>Meus requerimentos</h2>
+    </section>
 
-        <dialog id="janelaRequerimentos">
-            <div class="modal-header">
-                <h2>Adicionar requerimento</h2>
-                <button type="button" class="fechar-modal" id="fecharModal">&times;</button>
+    <dialog id="janelaRequerimento">
+
+        <h2>Adicionar requerimento</h2>
+
+        <form id="formRequerimento">
+
+            <label for="descricaoRequerimento">Descrição do requerimento:</label>
+            <textarea id="descricaoRequerimento" name="descricao" placeholder="Descreva sua solicitação..." required></textarea>
+
+            <label for="opcoes_cat">Categoria:</label>
+            <select id="opcoes_cat" name="opcoes_cat" required>
+                <option value="">Selecione uma categoria</option>
+                <?php foreach ($categorias as $categoria) { ?>
+                    <option value="<?=$categoria['id']?>">
+                        <?=$categoria['nome']?>
+                    </option>
+                <?php } ?>
+            </select>
+
+            <label for="valor">Digite o valor aproximado (R$):</label>
+            <input type="number" id="valor" name="valor" step="0.01" min="0.01" placeholder="Ex: 50,00" required>
+
+            <label for="data_limite">Data limite:</label>
+            <input type="date" id="data_limite" name="data_limite" required>
+            
+            <div class="acoes_requerimento">
+
+                <button type="submit">
+                    Enviar requerimento
+                </button>
+
+                <button type="button" onclick="fecharJanelaRequerimento()">
+                    Cancelar
+                </button>
+
             </div>
 
-            <form id="formRequerimentos">
+        </form>
 
-                <div class="campo">
-                    <label for="descricao">Descrição:</label>
-                    <input type="text" name="descricao" id="descricao" required>
-                </div>
+    </dialog>
 
-                <div class="campo">
-                    <label for="categoria_mov">Categoria:</label>
-                    <select name="categoria_mov" id="categoria_mov" required>
-                        <option value="">Selecione</option>
-                        <?php foreach ($categorias as $categoria) {
-                            echo '<option value="'.$categoria['id'].'">'.$categoria['nome'].'</option>';
-                        }?>
-                    </select>
-                </div>
-
-                <div class="campo">
-                    <label for="valor">Valor:</label>
-                    <input type="number" name="valor" id="valor" min="0.01" step="0.01" required>
-                </div>
-
-                <div class="campo">
-                    <label for="data">Data:</label>
-                    <input type="date" name="data" id="data" required>
-                </div>
-                <input type="hidden" name="idUsuario" id="idUsuario" value="<?= $_SESSION["idUsuario"] ?? null ?>">
-
-                <div class="modal-botoes">
-                    <button type="submit">Enviar requerimento</button>
-                    <button type="button" id="cancelarModal">Cancelar</button>
-                </div>
-
-            </form>
-        </dialog>
-    </section>
         <table>
             <thead>
                 <tr>
@@ -93,7 +95,9 @@ $categorias = $categoriaService->getAll();
                     <th>Descrição</th>
                     <th>Categoria</th>
                     <th>Valor</th>
+                    <th>Data limite</th>
                     <th>Status</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
 

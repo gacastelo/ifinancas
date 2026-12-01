@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -278,20 +277,4 @@ tbody tr:hover {
         padding: 8px 12px;
         font-size: 13px;
     }
-}
-
-.aprovado {
-    background-color: #90ae87;
-}
-
-.reprovado {
-    background-color: #c37070;
-}
-
-tbody tr.aprovado:nth-child(even) {
-    background-color: #82ca6c;
-}
-
-tbody tr.reprovado:nth-child(even) {
-    background-color: #b15d5d;
 }
